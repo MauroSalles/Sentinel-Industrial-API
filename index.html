@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Sentinel Dash</title>
+    <style>
+        body { background: #002b5c; color: white; font-family: sans-serif; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+        .card { background: rgba(255,255,255,0.1); padding: 40px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.3); backdrop-filter: blur(10px); width: 350px; }
+        .temp { font-size: 72px; color: #00ff88; margin: 10px 0; }
+        .alerta { color: #ff4444; }
+    </style>
+</head>
+<body>
+    <h1>SENTINEL INDUSTRIAL</h1>
+    <div class="card">
+        <h3 id="id">---</h3>
+        <div id="temp" class="temp">--°C</div>
+        <p id="msg">Operação Normal</p>
+        <small id="hora">Última atualização: --</small>
+    </div>
+    <script>
+        async function update() {
+            try {
+                const res = await fetch('http://127.0.0.1:8000/health');
+                const data = await res.json();
+                if(data.payload.id !== "Aguardando...") {
+                    document.getElementById('id').innerText = data.payload.id;
+                    document.getElementById('temp').innerText = data.payload.temp + "°C";
+                    document.getElementById('hora').innerText = "Última atualização: " + data.payload.hora;
+                    document.getElementById('temp').style.color = data.payload.temp > 100 ? "#ff4444" : "#00ff88";
+                    document.getElementById('msg').innerText = data.payload.temp > 100 ? "ALERTA: CRÍTICO" : "Operação Normal";
+                }
+            } catch (e) {}
+        }
+        setInterval(update, 1000);
+    </script>
+</body>
+</html>
